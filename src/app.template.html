@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词匣 · Prompt Chest</title>
+<meta name="description" content="本地保存的提示词收藏工具。分类检索、变量填写、多步骤整理，无需模型 API Key。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%278%27 fill=%27%23ad4935%27/%3E%3Ctext x=%2724%27 y=%2733%27 text-anchor=%27middle%27 font-size=%2730%27 fill=%27white%27%3E词%3C/text%3E%3C/svg%3E">
+<script id="theme-init">(()=>{let theme=document.documentElement.dataset.theme||'light';try{const saved=localStorage.getItem('prompt-chest-theme');if(saved==='light'||saved==='dark')theme=saved;}catch(error){}document.documentElement.dataset.theme=theme;})();</script>
+<style>/*__STYLES__*/</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到收藏</a>
+<header class="topbar">
+  <div class="wrap header-inner">
+    <a class="brand" href="#" aria-label="词匣首页"><span class="seal-logo" lang="zh-Hant">詞<br>匣</span><span class="brand-wordmark"><strong>词匣</strong><small lang="en">Prompt Chest</small></span></a>
+    
+    <span class="version-badge" title="应用版本">v/*__VERSION__*/</span>
+    <div class="header-actions">
+      <button type="button" id="compareToggle" aria-label="选择两条记录对比" title="对比" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 4h6v16h-6M12 3v18M6 8h2M6 12h2M16 8h2M16 12h2"/></svg></button>
+      <button type="button" id="themeToggle" aria-label="切换深色模式" aria-pressed="false" title="切换深色模式"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+      <button class="btn primary" id="newPrompt">+ Entry</button>
+      <button class="btn" id="newWorkflow">+ Workflow</button>
+      <details class="mobile-new"><summary class="btn primary">＋ 新建</summary><div class="menu"><button data-new="prompt">Entry</button><button data-new="workflow">Workflow</button></div></details>
+      
+    </div>
+  </div>
+</header>
+<div class="app-layout">
+  <aside class="sidebar" aria-label="收藏导航">
+    <nav class="tabs" aria-label="收藏切换">
+      <button data-type="prompt" class="active" aria-pressed="true"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13H6V3.5zM14 3.5v5h4M9 12h6M9 16h6"/></svg><span class="tab-name">ENTRY</span><span class="tab-count" aria-live="polite"></span></button>
+      <button data-type="workflow" aria-pressed="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/><path d="M7 10v7h6.5M10 17l-2-2m2 2-2 2"/></svg><span class="tab-name">WORKFLOW</span><span class="tab-count" aria-live="polite"></span></button>
+    </nav>
+
+    <section class="quick-tags" aria-label="标签筛选">
+
+      <div id="tagFilters" class="tag-filters"></div>
+
+    </section>
+    <section class="sidebar-tools" aria-label="收藏管理与排序">
+      <div class="utility-row"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5v6l9 9 8-8-9-9h-6z"/><circle cx="8" cy="7.5" r="1"/></svg><button class="text-btn" id="manageTags">标签管理</button></div>
+      <div class="utility-row"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16m-3-3 3 3 3-3M11 6h10M11 12h7M11 18h4"/></svg><select id="sort" class="sort-control" aria-label="分类内卡片排序" title="控制各一级分类内部的卡片顺序；一级分类展开在前、折叠在后；各自按当前记录数从多到少排列，数量相同时按组内最近更新时间倒序"><option value="relevance">搜索相关度</option><option value="updated">最近更新</option><option value="created">最近新增</option><option value="used">最近复制</option><option value="usage">复制最多</option></select></div>
+    </section>
+  </aside>
+  <main id="main" class="workspace">
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <section class="library-intro" aria-label="收藏概览">
+      <div><p class="eyebrow">你的私人提示词书架</p><h1>收藏提示词，复用工作方法。</h1><p class="intro-copy">把反复修改的表达，整理成随手可取的收藏。</p></div>
+      <button type="button" class="btn quiet" id="helpGuide" aria-controls="quickGuide">使用指南</button>
+    </section>
+    <details class="quick-guide" id="quickGuide" open>
+      <summary><span>第一次使用？从一条提示词开始。</span><span class="guide-summary-note">展开 / 收起</span></summary>
+      <div class="guide-grid">
+        <div><span class="guide-step">01 · 打开收藏</span><h2>先试试会议纪要</h2><p>点击卡片标题查看正文。这里的全部内容都是可编辑、可删除的演示。</p><button class="text-btn" id="guideTry">打开示例</button></div>
+        <div><span class="guide-step">02 · 填写变量</span><h2>换内容，不必改原文</h2><p>在详情页点击「填写变量」，填入会议记录，再点击「复制」。复制时自动替换占位符。</p><code>{{会议记录}}</code></div>
+        <div><span class="guide-step">03 · 建立自己的词库</span><h2>收藏你的下一套方法</h2><p>用 Entry 保存单条提示词，用 Workflow 整理多个步骤；它们都需要手动复制到 AI 工具使用。</p><button class="text-btn" id="guideCreate">新建我的第一条</button></div>
+      </div>
+      <p class="guide-storage" id="guideStorage">独立 HTML 模式：修改暂存当前浏览器，请通过 Save 下载 HTML 留档。</p>
+    </details>
+    <section class="controls" aria-label="筛选与排序">
+      <div id="activeFilters" class="active-filters" hidden></div>
+    </section>
+
+    <section id="collection" class="collection" aria-label="收藏卡片"></section>
+    <div id="empty" class="empty" hidden><span class="empty-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="7" y="4" width="18" height="24" rx="3"/><path d="M12 12h8M12 17h8M12 22h5"/></svg></span><h2 id="emptyTitle"></h2></div>
+  </main>
+</div>
+<footer class="savebar"><div class="save-meta"><span class="save-dot"></span><span id="saveStatus" role="status">正在读取收藏…</span><button class="text-btn" id="retryDisk" hidden>重试保存</button></div><label class="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5.5 5.5"/></svg><input id="search" type="search" placeholder="搜索标题、正文或标签…" aria-label="搜索当前收藏" aria-describedby="searchHelp searchError" title="支持 AND、OR、NOT、括号和英文双引号；空格表示 AND。例如：(开发 OR 测评) NOT 归档"><button type="button" id="clearSearch" class="search-clear" aria-label="清空搜索及筛选" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 4 8 8M12 4l-8 8"/></svg></button><span id="searchHelp" class="sr-only">布尔检索：NOT 优先于 AND，AND 优先于 OR；括号改变优先级。空格表示 AND，英文双引号用于短语匹配。</span><span id="searchError" class="search-error" role="status" aria-live="polite" hidden></span></label><div class="footer-actions"><button class="text-btn" id="clearCopyCounts" title="清理使用痕迹或导出空白模版">Clear ↗</button><button class="text-btn" id="openData">Backup ↗</button><button class="text-btn" id="quitDesktop" hidden>Exit ↗</button><button class="text-btn" id="quickBackup" title="下载 HTML 或 ZIP" aria-haspopup="dialog" aria-controls="saveDialog">Save ↗</button></div></footer>
+
+<dialog id="editor" class="dialog editor" aria-label="新建 Entry">
+  <form id="editorForm">
+    <header class="dialog-head editor-topline">
+      <p id="editorContext" class="editor-context">新建 Entry</p>
+      <button type="button" class="close" data-close="editor" aria-label="关闭编辑">×</button>
+    </header>
+    <div class="dialog-body">
+      <div class="form-columns name-tags-row">
+      <label class="field inline-field name-field">名称<input id="editName" maxlength="500" autocomplete="off"></label>
+      <div class="field inline-field tags-field"><label for="tagEntry">标签</label><div class="tag-input" id="editTagChips"><input id="tagEntry" role="combobox" aria-label="添加或查找标签" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="editorTagMenu" aria-expanded="false" autocomplete="off"></div></div>
+      </div>
+      <div class="form-columns">
+        <div class="field inline-field"><label for="editCategory">一级分类</label><div class="category-combo"><input id="editCategory" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="categoryMenu" autocomplete="off"><button type="button" class="category-toggle" aria-label="展开一级分类" tabindex="-1"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+        <div class="field inline-field"><label for="editProject">二级分类</label><div class="category-combo"><input id="editProject" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="categoryMenu" autocomplete="off"><button type="button" class="category-toggle" aria-label="展开二级分类" tabindex="-1"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+      </div>
+
+
+      <div id="promptFields"><p class="field-help">在正文中写入 <code>{{变量名}}</code>，使用时可填写替换，收藏原文保持不变。</p><label class="field long-field">正文 <span class="required">*</span><textarea id="editContent" class="code" rows="8"></textarea></label></div>
+      <div id="workflowFields" hidden>
+        <div class="field-heading"><span>步骤</span><div class="step-add"><button type="button" class="text-btn" id="pickPrompt">从 Entry 添加 ↗</button><button type="button" class="btn" id="addStep" aria-label="添加步骤">+</button></div></div>
+        <div id="editSteps" class="edit-steps"><nav id="stepDirectory" aria-label="编辑步骤目录"></nav><div class="step-content-pane"><textarea id="stepEditorContent" data-step-field="content" aria-label="步骤正文" spellcheck="false"></textarea></div></div>
+      </div>
+      <label class="field long-field notes-field">备注<textarea id="editNotes" rows="3"></textarea></label>
+      <p id="editError" class="form-error" role="alert" hidden></p>
+    </div>
+    <footer class="dialog-foot"><div class="spacer"></div><button type="button" class="btn quiet" data-close="editor">取消</button><button type="submit" class="btn primary">保存</button></footer>
+  </form>
+  <div id="categoryMenu" role="listbox" hidden></div>
+  <div id="editorTagMenu" role="listbox" aria-label="选择标签" aria-multiselectable="true" hidden></div>
+</dialog>
+
+<dialog id="reader" class="dialog reader">
+  <header class="dialog-head"><div><p id="readerKind" class="reader-kind"></p><h2 id="readerTitle"></h2><div class="reader-meta-line"><p id="readerUpdated" class="reader-updated"></p><button id="readerVarsToggle" type="button" aria-controls="readerVars" aria-expanded="false" hidden>变量</button></div></div><button class="close" data-close="reader" aria-label="关闭详情">×</button></header>
+  <div class="reader-layout"><nav id="stepNav" aria-label="Workflow步骤" hidden></nav><div class="dialog-body" id="readerScroll"><p id="readerUseHint" class="reader-use-hint" role="note" hidden></p><div id="readerContent"></div><section id="readerRaw" class="reader-raw" hidden><details id="readerRawDetails" class="extra"><summary>Markdown</summary><pre id="readerRawText" class="raw-text"></pre></details></section></div></div>
+  <section id="readerVars" role="region" aria-label="本次使用的变量" hidden></section>
+  <div id="readerCopyRow" class="reader-copy-row" hidden><button class="btn" id="readerSaveStep" hidden>另存</button><button class="btn primary" id="readerCopyStep" hidden>复制</button><button class="btn primary" id="readerCopy">复制</button></div>
+  <footer class="dialog-foot"><div class="spacer"></div><button class="btn" id="readerClone">克隆</button><button class="btn quiet" id="readerEdit">编辑</button></footer>
+</dialog>
+
+<dialog id="tagManager" class="dialog small" aria-labelledby="tagManagerTitle">
+  <header class="dialog-head"><h2 id="tagManagerTitle">标签管理</h2><button class="close" data-close="tagManager" aria-label="关闭标签管理">×</button></header>
+  <div class="dialog-body">
+    <label class="tag-search-field" for="tagSearch">查找<input id="tagSearch" type="search" autocomplete="off"></label>
+    <div id="tagManagerList"></div>
+    <p id="tagManagerError" class="form-error" role="alert" hidden></p>
+  </div>
+  <footer class="dialog-foot"><span class="hint" id="tagDraftHint" role="status">同名标签会合并</span><div class="spacer"></div><button class="btn quiet" id="cancelTags">取消</button><button class="btn primary" id="saveTags" disabled>保存修改</button></footer>
+</dialog>
+
+<div id="compareSelection" hidden role="region" aria-label="选择对比记录"><span id="compareSelectionStatus" role="status">已选择 0/2</span><button class="btn primary" id="compareStart" disabled>对比</button><button class="btn" id="compareCancel">取消</button></div>
+<dialog id="compareDialog" class="dialog" aria-label="只读对比">
+  <header class="compare-head"><div><p id="compareKind"></p><h2>记录对比</h2></div><div class="compare-head-actions"><label id="compareSyncLabel"><input id="compareSync" type="checkbox" checked>同步滚动</label><button class="close" data-close="compareDialog" aria-label="关闭对比">×</button></div></header>
+  <p id="compareStatus" class="compare-status" role="status"></p>
+  <div class="compare-workspace"><nav id="compareStepNav" aria-label="步骤对比目录" hidden></nav><div id="compareColumns">
+    <section class="compare-pane" aria-label="较早记录"><header class="compare-pane-head"><p id="compareLeftDate" class="compare-version"></p><h3 id="compareLeftTitle" class="compare-record-title"></h3><select id="compareLeftStep" class="compare-step-select" aria-label="左侧步骤" hidden></select></header><div id="compareLeftBody" class="compare-body" tabindex="0" aria-label="左侧原文"></div></section>
+    <section class="compare-pane" aria-label="较新记录"><header class="compare-pane-head"><p id="compareRightDate" class="compare-version"></p><h3 id="compareRightTitle" class="compare-record-title"></h3><select id="compareRightStep" class="compare-step-select" aria-label="右侧步骤" hidden></select></header><div id="compareRightBody" class="compare-body" tabindex="0" aria-label="右侧原文"></div></section>
+  </div></div>
+  <details id="compareExtra" class="compare-extra" hidden></details>
+</dialog>
+
+<dialog id="confirmDialog" class="dialog small" aria-label="确认操作" aria-describedby="confirmMessage">
+  <div class="dialog-body"><p id="confirmMessage"></p></div>
+  <footer class="dialog-foot"><div class="spacer"></div><button type="button" class="btn" id="confirmCancel">取消</button><button type="button" class="btn primary" id="confirmAccept">确定</button></footer>
+</dialog>
+<dialog id="clearDialog" class="dialog small" aria-label="Clear">
+  <div class="dialog-body"><div class="backup-actions"><button class="btn" id="clearUsageTraces" title="清零所有 Entry 和 Workflow 的复制次数；保留提示词内容、最近使用时间和手动高亮设置。">清理使用痕迹</button><button class="btn" id="exportBlankHtml" title="下载不含任何 Entry 或 Workflow 的独立 HTML 模版，不修改当前应用或存档。">导出空白模版</button><button class="btn primary" id="sharePackage" disabled title="请从便携版启动后分享；独立 HTML 无法读取程序文件夹">分享给其他人</button></div></div>
+</dialog>
+<dialog id="saveDialog" class="dialog small" aria-label="Save">
+  <div class="dialog-body"><div class="backup-actions"><button class="btn" id="exportHtmlButton" title="下载包含最新收藏的 HTML 文件（Ctrl+S）">下载 HTML</button><button class="btn primary" id="exportZip" disabled title="请从便携版启动后下载；独立 HTML 无法读取程序文件夹">下载 ZIP</button></div><p class="backup-note" id="lastDownload">最近下载 ZIP：尚未记录</p></div>
+</dialog>
+<dialog id="dataDialog" class="dialog small" aria-label="Backup">
+  <div class="dialog-body">
+    <div class="backup-actions"><button class="btn" id="exportJson">导出 JSON</button><button class="btn" id="importJson">导入 JSON</button><button class="btn primary" id="mergeData" title="多选 JSON，与当前数据合并">合并 DATA</button></div>
+    <p class="backup-note"><span id="lastBackup">最近合并：尚未记录</span><br>便携版每次写入前的版本均保存在 backups 文件夹。恢复时可导入其中的 JSON。</p>
+  </div>
+</dialog>
+
+<dialog id="picker" class="dialog small"><header class="dialog-head"><div><p class="eyebrow">添加独立副本，后续修改互不影响</p><h2>从已有 Entry 添加</h2></div><button class="close" data-close="picker" aria-label="关闭选择">×</button></header><div class="dialog-body"><div class="picker-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="pickerSearch" type="search" aria-label="查找 Entry" autocomplete="off"><button type="button" id="pickerClear" aria-label="清空搜索" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button></div><div id="pickerList"></div></div></dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="mergeFiles" accept=".json,application/json" multiple hidden>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="application/json" id="seed">/*__SEED__*/</script>
+<script>'use strict';
+/*__SCRIPT__*/
+</script>
+</body>
+</html>

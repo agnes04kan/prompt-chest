@@ -1,0 +1,23 @@
+# Personal library, history and local service state
+/data/prompts.json
+/backups/
+/.runtime/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Generated release archives, test-only personal data, and local QA captures
+/artifacts/
+/tests/.tmp/
+/docs/design/.captures/
+__pycache__/
+*.pyc

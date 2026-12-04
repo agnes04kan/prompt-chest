@@ -1,0 +1,11 @@
+{
+  "family": "PromptChestEditorialSerif",
+  "originalFamily": "ChillJinshuSong Medium",
+  "originalVersion": "1.700",
+  "source": "https://github.com/Warren2060/ChillJinshuSong",
+  "originalSha256": "bc1d938e727096f9a140046d988489e6816652b886a7fdca02f629445629baa5",
+  "subsetSha256": "30171280b2e0425a5ec632c91123b836bf08d4472e07be9ca7b00c3c65048a26",
+  "subsetBytes": 164876,
+  "glyphs": 758,
+  "purpose": "Fixed product branding and editorial headings; body copy uses system sans-serif fonts."
+}

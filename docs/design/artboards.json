@@ -1,0 +1,33 @@
+{
+  "width": 1280,
+  "coverHeight": 720,
+  "motionHeight": 960,
+  "figures": [
+    "01-overview",
+    "02-start",
+    "03-variables",
+    "04-workflow",
+    "05-compare",
+    "06-backup"
+  ],
+  "motion": [
+    "motion-01",
+    "motion-02",
+    "motion-03",
+    "motion-04",
+    "motion-05",
+    "motion-06",
+    "motion-07",
+    "motion-08"
+  ],
+  "frameDurationsMs": [
+    1100,
+    2500,
+    2500,
+    1600,
+    1000,
+    4500,
+    2500,
+    5000
+  ]
+}

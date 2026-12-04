@@ -1,0 +1,30 @@
+name: 问题反馈
+description: 报告启动、保存、界面或数据处理问题
+title: "[问题] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 词匣版本
+      placeholder: "例如 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 系统、浏览器与启动方式
+      placeholder: "Windows 11 / Edge / VBS、CMD 或直接打开 HTML"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤、期望行为和实际行为
+      description: 请提供可复现的最小步骤；只使用虚构或演示内容。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: 错误信息或截图
+      description: 启动错误见 .runtime/startup-error.txt。先移除账户路径、个人提示词及其他私人内容，再粘贴相关错误；不要上传整个词库或完整备份。
